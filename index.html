@@ -165,6 +165,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
 .empty i{font-size:28px;display:block;margin-bottom:6px}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;padding:9px 16px;font-size:12px;color:var(--text-primary);box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:9999;transform:translateY(50px);opacity:0;transition:all .28s;pointer-events:none}
 .toast.show{transform:translateY(0);opacity:1}
+.desc{font-size:12px;color:var(--text-muted);line-height:1.7;margin-bottom:12px}
+.desc b{color:var(--text-secondary)}
+.bt-line{font-size:11px;color:var(--text-secondary);margin-top:6px;line-height:1.6}
+.bt-line b{color:var(--text-pro)}
+.sc-line{font-size:10px;color:var(--text-muted);margin-top:4px}
+.rule-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-bottom:0.5px solid var(--border)}
+.rule-row:last-child{border-bottom:none}
+.rule-row span:last-child{color:var(--text-pro);font-weight:600;white-space:nowrap}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap}
+.odds-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:0.5px solid var(--border)}
+.odds-row:last-child{border-bottom:none}
+.prize{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;background:var(--bg-gold);color:var(--text-gold)}
 .upd-banner{display:none;background:var(--bg-accent);border:0.5px solid var(--border-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:12px;color:var(--text-accent);display:flex;align-items:center;gap:8px}
 </style>
 </head>
@@ -199,6 +211,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
 <div class="tabs">
   <button class="tab active" onclick="showTab('freq',this)"><i class="ti ti-chart-bar"></i> 빈도 분석</button>
   <button class="tab" onclick="showTab('pattern',this)"><i class="ti ti-layout-grid"></i> 패턴 분석</button>
+  <button class="tab pro" onclick="showTab('top5',this)"><i class="ti ti-target"></i> 이번 주 TOP 5</button>
+  <button class="tab pro" onclick="showTab('lucky',this)"><i class="ti ti-clover"></i> 평생 행운번호</button>
   <button class="tab pro" onclick="showTab('ai',this)"><i class="ti ti-cpu"></i> AI 강력 추천</button>
   <button class="tab" onclick="showTab('my',this)"><i class="ti ti-heart"></i> 내 번호<span id="badge" style="display:none;background:var(--c1);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px">0</span></button>
   <button class="tab" onclick="showTab('recent',this)"><i class="ti ti-clock"></i> 최근 당첨</button>
@@ -246,6 +260,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
   </div>
   <div class="card"><h3>번호 합계 분포</h3><div style="position:relative;height:140px"><canvas id="sumChart" role="img" aria-label="합계분포차트">합계 분포</canvas></div></div>
   <div class="card"><h3>구간별 히트맵 (최근 90회)</h3><div id="hmWrap"></div></div>
+</div>
+
+<!-- 이번 주 TOP 5 -->
+<div id="tab-top5" class="panel">
+  <div class="card">
+    <h3><i class="ti ti-target" style="color:var(--c5)"></i> <span id="t5Title">이번 주 정밀 분석 TOP 5</span></h3>
+    <p class="desc">후보 조합 15만 개를 시뮬레이션해서 <b>① 역대 당첨 조합 7가지 패턴</b>, <b>② 번호별 출현 경향(전체·최근·주기)</b>, <b>③ 남들이 많이 고르는 조합 회피</b>를 점수로 매기고, 최고점 5게임을 고릅니다. 게임끼리는 번호가 3개 이상 겹치지 않게 분산해요. 같은 회차에는 언제 열어도 같은 번호가 나옵니다.</p>
+    <button class="btn pro" id="t5Btn" onclick="runTop5()" style="width:100%;padding:11px"><i class="ti ti-cpu"></i> 정밀 분석 시작</button>
+  </div>
+  <div id="t5Out"></div>
+</div>
+
+<!-- 평생 행운번호 -->
+<div id="tab-lucky" class="panel">
+  <div class="card">
+    <h3><i class="ti ti-clover" style="color:var(--c3)"></i> 평생 행운번호 10게임</h3>
+    <p class="desc">전체 회차의 장기 데이터만으로 뽑는 <b>고정 번호</b>예요. 한 번 뽑으면 이 기기에 저장되고, 이후 매 회차 추첨 결과와 자동으로 맞춰 봅니다. 고정 번호 전략은 번호를 바꾸지 않고 꾸준히 사는 게 핵심이라 새로 뽑기는 확인을 한 번 더 받아요.</p>
+    <div class="btn-row">
+      <button class="btn pro" id="lkBtn" onclick="runLucky(false)" style="flex:1;padding:11px"><i class="ti ti-clover"></i> 행운번호 뽑기</button>
+      <button class="btn" onclick="runLucky(true)" style="padding:11px"><i class="ti ti-refresh"></i> 새로 뽑기</button>
+    </div>
+  </div>
+  <div id="lkOut"></div>
 </div>
 
 <!-- ③ AI 강력 추천 -->
@@ -442,6 +479,8 @@ function done(){
   document.getElementById('mC').textContent=s[s.length-1][0]+'번';
   document.getElementById('mCs').textContent=s[s.length-1][1]+'회 출현';
   renderFreq(); renderZones(); renderPattern(); renderOE(); renderSum(); renderHM(); renderRecent(); buildNsel();
+  buildProfile(); setT5Title();
+  const lk=getLucky(); if(lk) renderLucky(lk);
 }
 
 /* ── 기본 통계 ── */
@@ -874,6 +913,237 @@ function renderMy(){
   document.getElementById('myList').innerHTML=myNums.map((m,i)=>`<div class="pcard"><div style="flex:1"><div style="font-size:10px;color:var(--text-muted);margin-bottom:3px">${m.d}</div><div style="display:flex;gap:3px">${m.ns.map(n=>bh(n,'sm')).join('')}</div></div><button class="pdel" onclick="delNum(${i})"><i class="ti ti-trash"></i></button></div>`).join('');
 }
 function updBadge(){const b=document.getElementById('badge');b.textContent=myNums.length;b.style.display=myNums.length?'inline-block':'none';}
+
+/* ════════════════════════════════════
+   정밀 분석 엔진 (TOP 5 · 평생 행운번호)
+   ════════════════════════════════════ */
+const LUCKY_KEY='lottoLucky_v1';
+const TOTAL_COMBOS=8145060;
+let PROF=null, T5=[];
+
+function rng(seed){let a=seed>>>0;return function(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function sumOf(c){return c.reduce((a,b)=>a+b,0);}
+function oddCnt(c){return c.filter(n=>n%2).length;}
+function lowCnt(c){return c.filter(n=>n<=22).length;}
+function zoneCnt(c){return new Set(c.map(n=>n<=9?0:n<=19?1:n<=29?2:n<=39?3:4)).size;}
+function consecPairs(c){let k=0;for(let i=1;i<c.length;i++)if(c[i]-c[i-1]===1)k++;return k;}
+function endDigits(c){return new Set(c.map(n=>n%10)).size;}
+function acValue(c){const s=new Set();for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)s.add(c[j]-c[i]);return s.size-5;}
+
+/* 역대 당첨 조합의 패턴 조건과 충족률 */
+function buildProfile(){
+  const combos=ALL.map(d=>ns(d).slice().sort((a,b)=>a-b));
+  const sums=combos.map(sumOf).sort((a,b)=>a-b);
+  const q=p=>sums[Math.floor((sums.length-1)*p)];
+  const sumLo=q(0.15), sumHi=q(0.85);
+  const rules=[
+    {name:`합계 ${sumLo}~${sumHi}`, test:c=>{const s=sumOf(c);return s>=sumLo&&s<=sumHi;}},
+    {name:'홀짝 2:4 ~ 4:2', test:c=>{const o=oddCnt(c);return o>=2&&o<=4;}},
+    {name:'저고(1~22 : 23~45) 2:4 ~ 4:2', test:c=>{const l=lowCnt(c);return l>=2&&l<=4;}},
+    {name:'5개 번호대 중 3곳 이상 분산', test:c=>zoneCnt(c)>=3},
+    {name:'연속번호 1쌍 이하', test:c=>consecPairs(c)<=1},
+    {name:'AC값 7 이상', test:c=>acValue(c)>=7},
+    {name:'끝수 5종류 이상', test:c=>endDigits(c)>=5},
+  ];
+  rules.forEach(r=>{r.rate=combos.filter(r.test).length/combos.length;});
+  const allPass=combos.filter(c=>rules.every(r=>r.test(c))).length/combos.length;
+  PROF={rules,allPass,sumLo,sumHi,winSet:new Set(combos.map(c=>c.join(',')))};
+}
+
+/* 남들이 많이 고르는 조합일수록 높은 감점 (당첨 시 나눠 갖는 인원 증가) */
+function popPenalty(c,last){
+  let p=0;
+  if(c[5]<=31)p+=30;                                   // 생일·기념일 번호(1~31)만
+  const d=c[1]-c[0]; if(c.every((n,i)=>i===0||n-c[i-1]===d))p+=40; // 등차 배열
+  const cols={},rows={};
+  c.forEach(n=>{const cl=(n-1)%7,rw=Math.floor((n-1)/7);cols[cl]=(cols[cl]||0)+1;rows[rw]=(rows[rw]||0)+1;});
+  if(Math.max(...Object.values(cols))>=4)p+=20;        // 용지 세로줄
+  if(Math.max(...Object.values(rows))>=4)p+=20;        // 용지 가로줄
+  if(c.filter(n=>n%7===0).length>=3||c.filter(n=>n%5===0).length>=4)p+=15;
+  if(c.filter(n=>last.includes(n)).length>=3)p+=25;    // 지난 회차 번호 재사용
+  if(PROF.winSet.has(c.join(',')))p+=50;               // 과거 1등 조합 그대로
+  return Math.min(p,100);
+}
+
+function numWeights(mode){
+  const w=new Array(46).fill(0);
+  if(mode==='week'){const s=buildScores('all');for(let n=1;n<=45;n++)w[n]=Math.max(s[n],1);}
+  else{const mx=Math.max(...Object.values(FM));for(let n=1;n<=45;n++)w[n]=30+FM[n]/mx*70;}
+  return w;
+}
+
+function sampleCombo(w,R){
+  const used=new Array(46).fill(false),pick=[];
+  let tot=0;for(let n=1;n<=45;n++)tot+=w[n];
+  while(pick.length<6){
+    const r=R()*tot;let acc=0,ch=0;
+    for(let n=1;n<=45;n++){if(used[n])continue;acc+=w[n];if(acc>=r){ch=n;break;}}
+    if(!ch)for(let n=45;n>=1;n--)if(!used[n]){ch=n;break;}
+    used[ch]=true;tot-=w[ch];pick.push(ch);
+  }
+  return pick.sort((a,b)=>a-b);
+}
+
+function search(mode,seed,count,iters){
+  const R=rng(seed), w=numWeights(mode), wMax=Math.max(...w);
+  const last=ns(ALL[ALL.length-1]);
+  const seen=new Set(), cand=[];
+  for(let i=0;i<iters;i++){
+    const c=sampleCombo(w,R),k=c.join(',');
+    if(seen.has(k))continue; seen.add(k);
+    if(!PROF.rules.every(r=>r.test(c)))continue;
+    const pop=popPenalty(c,last); if(pop>20)continue;
+    const num=c.reduce((a,n)=>a+w[n],0)/6/wMax*100;
+    cand.push({c,shape:100,num,pop,total:100*0.55+num*0.30+(100-pop)*0.15});
+  }
+  cand.sort((a,b)=>b.total-a.total);
+  let out=[];
+  for(const lim of [2,3]){
+    out=[];
+    for(const e of cand){
+      if(out.every(o=>o.c.filter(n=>e.c.includes(n)).length<=lim)){out.push(e);if(out.length===count)break;}
+    }
+    if(out.length===count)break;
+  }
+  return {out,tested:seen.size,passed:cand.length};
+}
+
+function prizeOf(c,d){
+  const m=ns(d).filter(n=>c.includes(n)).length;
+  if(m===6)return 1; if(m===5)return c.includes(d.bnusNo)?2:3; if(m===4)return 4; if(m===3)return 5; return 0;
+}
+function backtest(c,draws){const r={1:0,2:0,3:0,4:0,5:0};draws.forEach(d=>{const p=prizeOf(c,d);if(p)r[p]++;});return r;}
+
+function nextInfo(){
+  const l=ALL[ALL.length-1];
+  if(!l.drwNoDate)return{round:l.drwNo+1,date:''};
+  const d=new Date(l.drwNoDate+'T12:00:00');d.setDate(d.getDate()+7);
+  return{round:l.drwNo+1,date:`${d.getMonth()+1}월 ${d.getDate()}일`};
+}
+function setT5Title(){const nx=nextInfo();document.getElementById('t5Title').textContent=`${nx.round}회${nx.date?' ('+nx.date+' 추첨)':''} 정밀 분석 TOP 5`;}
+
+function comboTags(c){
+  const o=oddCnt(c),l=lowCnt(c);
+  return`<span class="meta-tag mt-pro">합계 ${sumOf(c)}</span><span class="meta-tag mt-gold">홀${o} 짝${6-o}</span><span class="meta-tag mt-pro">저${l} 고${6-l}</span><span class="meta-tag mt-pro">${zoneCnt(c)}개 번호대</span><span class="meta-tag mt-pro">AC ${acValue(c)}</span><span class="meta-tag mt-pro">끝수 ${endDigits(c)}종</span>`;
+}
+function btText(r){return`5등 <b>${r[5]}</b>회 · 4등 <b>${r[4]}</b>회 · 3등 <b>${r[3]}</b>회 · 2등 <b>${r[2]}</b>회 · 1등 <b>${r[1]}</b>회`;}
+function pickCard(e,i,extra=''){
+  const pct=Math.round(e.total);
+  return`<div class="game-card">
+    <div class="game-card-top"><div class="game-no">${i+1}</div><div class="game-balls">${e.c.map(n=>bh(n,'md')).join('')}</div></div>
+    <div class="game-meta">${comboTags(e.c)}</div>
+    <div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:${pct}%;background:linear-gradient(90deg,#7c3aed,#2563eb)"></div></div><span class="score-txt">${pct}점</span></div>
+    <div class="sc-line">패턴 ${Math.round(e.shape)} · 출현경향 ${Math.round(e.num)} · 인기조합 회피 ${100-e.pop}</div>
+    <div class="bt-line">역대 ${ALL.length}회에 대입: ${btText(backtest(e.c,ALL))}</div>
+    ${extra}
+    <div class="save-row"><button class="btn sm" onclick="sg([${e.c}])">내 번호 저장</button></div>
+  </div>`;
+}
+function statStrip(res,count){
+  return`<div class="g4">
+    <div class="metric"><div class="lbl">분석 회차</div><div class="val">${ALL.length.toLocaleString()}</div><div class="sub">1회 ~ ${ALL[ALL.length-1].drwNo}회</div></div>
+    <div class="metric"><div class="lbl">시뮬레이션 조합</div><div class="val">${res.tested.toLocaleString()}</div><div class="sub">중복 제외</div></div>
+    <div class="metric"><div class="lbl">조건 통과</div><div class="val">${res.passed.toLocaleString()}</div><div class="sub">7개 패턴 + 인기 회피</div></div>
+    <div class="metric"><div class="lbl">최종 선정</div><div class="val">${count}게임</div><div class="sub">겹침 최소화</div></div>
+  </div>`;
+}
+function rulesHTML(){
+  return`<div class="card" style="margin-top:12px"><h3><i class="ti ti-list-check"></i> 분석 기준 (역대 당첨 조합 충족률)</h3>
+    ${PROF.rules.map(r=>`<div class="rule-row"><span>${r.name}</span><span>${(r.rate*100).toFixed(1)}%</span></div>`).join('')}
+    <div class="rule-row"><span><b>7개 조건 모두 충족</b></span><span>${(PROF.allPass*100).toFixed(1)}%</span></div>
+    <p class="desc" style="margin:10px 0 0">인기조합 회피: 1~31만으로 된 조합, 등차 배열, 용지 한 줄 몰아 찍기, 지난 회차 번호 3개 이상, 과거 1등 조합은 감점해요. 1등 확률은 모든 조합이 1/8,145,060로 같지만, 남들과 겹치지 않는 조합은 당첨 시 나눠 갖는 인원이 적어 받는 금액이 커져요.</p>
+  </div>`;
+}
+function saveList(list,label){
+  if(!list.length)return;
+  list.forEach(c=>myNums.push({ns:[...c],d:label+' '+new Date().toLocaleDateString('ko-KR')}));
+  ls();updBadge();renderMy();toast(`${list.length}게임 저장됐어요!`);
+}
+
+function runTop5(){
+  if(!ALL.length){toast('데이터 로딩 후 이용해주세요');return;}
+  const btn=document.getElementById('t5Btn');
+  btn.disabled=true;btn.innerHTML='<span class="loader wh"></span> 후보 조합 15만 개 분석 중…';
+  setTimeout(()=>{
+    try{
+      const nx=nextInfo();
+      const res=search('week',Math.imul(nx.round,2654435761)>>>0,5,150000);
+      T5=res.out.map(e=>e.c);
+      document.getElementById('t5Out').innerHTML=statStrip(res,res.out.length)
+        +res.out.map((e,i)=>pickCard(e,i)).join('')
+        +`<button class="btn pro" style="width:100%;padding:10px;margin-top:4px" onclick="saveList(T5,'TOP5 ${nx.round}회')"><i class="ti ti-heart"></i> 5게임 전체 내 번호 저장</button>`
+        +rulesHTML();
+    }catch(e){toast('분석 오류: '+e.message);}
+    finally{btn.disabled=false;btn.innerHTML='<i class="ti ti-cpu"></i> 정밀 분석 다시 보기';}
+  },50);
+}
+
+function getLucky(){try{return JSON.parse(localStorage.getItem(LUCKY_KEY));}catch{return null;}}
+function runLucky(renew){
+  if(!ALL.length){toast('데이터 로딩 후 이용해주세요');return;}
+  const old=getLucky();
+  if(old&&!renew){renderLucky(old);return;}
+  if(old&&renew&&!confirm('지금 고정번호를 버리고 새로 뽑을까요?\n지금까지의 성적 기록도 처음부터 다시 시작돼요.'))return;
+  const btn=document.getElementById('lkBtn');
+  btn.disabled=true;btn.innerHTML='<span class="loader wh"></span> 장기 데이터 분석 중…';
+  setTimeout(()=>{
+    try{
+      const nx=nextInfo();
+      const seed=renew?(Date.now()>>>0):((ALL.length*40503+777)>>>0);
+      const res=search('life',seed,10,200000);
+      const lk={games:res.out.map(e=>e.c),scores:res.out.map(e=>({shape:e.shape,num:e.num,pop:e.pop,total:e.total})),
+        startRound:nx.round,created:new Date().toLocaleDateString('ko-KR'),tested:res.tested,passed:res.passed};
+      try{localStorage.setItem(LUCKY_KEY,JSON.stringify(lk));}catch{}
+      renderLucky(lk);toast('행운번호 10게임을 고정했어요');
+    }catch(e){toast('분석 오류: '+e.message);}
+    finally{btn.disabled=false;btn.innerHTML='<i class="ti ti-clover"></i> 행운번호 보기';}
+  },50);
+}
+
+function renderLucky(lk){
+  const after=ALL.filter(d=>d.drwNo>=lk.startRound);
+  const g=lk.games.length;
+  const odds=w=>((1-Math.pow(1-1/TOTAL_COMBOS,w*g))*100);
+  const fmt=v=>v<0.01?v.toFixed(4):v.toFixed(3);
+  const tot={1:0,2:0,3:0,4:0,5:0};
+  lk.games.forEach(c=>{const r=backtest(c,after);for(const k in r)tot[k]+=r[k];});
+  const prizeName=['','1등','2등','3등','4등','5등'];
+
+  let h=`<div class="g4">
+    <div class="metric"><div class="lbl">고정일</div><div class="val" style="font-size:16px">${lk.created}</div><div class="sub">${lk.startRound}회부터 적용</div></div>
+    <div class="metric"><div class="lbl">진행 회차</div><div class="val">${after.length}회</div><div class="sub">추첨 완료 기준</div></div>
+    <div class="metric"><div class="lbl">누적 구매액</div><div class="val" style="font-size:16px">${(after.length*g*1000).toLocaleString()}원</div><div class="sub">${g}게임 × 1,000원</div></div>
+    <div class="metric"><div class="lbl">누적 당첨</div><div class="val" style="font-size:16px">${tot[5]+tot[4]+tot[3]+tot[2]+tot[1]}건</div><div class="sub">5등 ${tot[5]} · 4등 ${tot[4]} · 3등 이상 ${tot[3]+tot[2]+tot[1]}</div></div>
+  </div>`;
+
+  h+=lk.games.map((c,i)=>{
+    const r=backtest(c,after);
+    const extra=after.length?`<div class="bt-line">고정 후 ${after.length}회: ${btText(r)}</div>`:'';
+    return pickCard({c,...lk.scores[i]},i,extra);
+  }).join('');
+
+  h+=`<button class="btn pro" style="width:100%;padding:10px;margin-top:4px" onclick="saveList(getLucky().games,'행운번호')"><i class="ti ti-heart"></i> 10게임 전체 내 번호 저장</button>`;
+
+  if(after.length){
+    h+=`<div class="card" style="margin-top:12px"><h3><i class="ti ti-history"></i> 회차별 성적</h3>`+
+      after.slice().reverse().slice(0,30).map(d=>{
+        const ps=lk.games.map(c=>prizeOf(c,d)).filter(Boolean).sort((a,b)=>a-b);
+        return`<div class="rrow"><span style="font-size:11px;color:var(--text-muted);min-width:70px">${d.drwNo}회</span>
+          <div style="display:flex;gap:3px;flex:1;flex-wrap:wrap">${ns(d).map(n=>bh(n,'sm')).join('')}</div>
+          <span>${ps.length?ps.map(p=>`<span class="prize">${prizeName[p]}</span>`).join(' '):'<span style="font-size:11px;color:var(--text-muted)">미당첨</span>'}</span></div>`;
+      }).join('')+`</div>`;
+  }
+
+  h+=`<div class="card" style="margin-top:12px"><h3><i class="ti ti-calculator"></i> ${g}게임을 매주 계속 산다면 (1등 1번 이상 나올 확률)</h3>
+    <div class="odds-row"><span>1년 (52회)</span><span>${fmt(odds(52))}%</span></div>
+    <div class="odds-row"><span>10년 (520회)</span><span>${fmt(odds(520))}%</span></div>
+    <div class="odds-row"><span>30년 (1,560회)</span><span>${fmt(odds(1560))}%</span></div>
+    <p class="desc" style="margin:10px 0 0">매주 구매액 ${(g*1000).toLocaleString()}원 기준이에요. 매 회차 추첨은 독립이라 고정 번호와 매주 바꾸는 번호의 확률은 같고, 고정 번호는 관리가 편하고 놓칠 일이 없는 게 장점이에요.</p>
+  </div>`;
+  h+=rulesHTML();
+  document.getElementById('lkOut').innerHTML=h;
+  document.getElementById('lkBtn').innerHTML='<i class="ti ti-clover"></i> 행운번호 보기';
+}
 
 /* ── 탭/토스트 ── */
 function showTab(id,el){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');el.classList.add('active');}
