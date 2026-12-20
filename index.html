@@ -177,6 +177,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
 .odds-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:0.5px solid var(--border)}
 .odds-row:last-child{border-bottom:none}
 .prize{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;background:var(--bg-gold);color:var(--text-gold)}
+.draw-card{background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.dc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px}
+.dc-top b{font-size:14px}
+.dc-balls{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-bottom:8px}
+.bwrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ht{font-size:9px;font-weight:600;padding:0 5px;border-radius:8px;line-height:15px}
+.ht.H{background:#fde8e8;color:#a32d2d}.ht.N{background:var(--surface-0);color:var(--text-muted)}.ht.C{background:#e6f1fb;color:#185fa5}
+.prz{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.prz div{background:var(--surface-2);border:0.5px solid var(--border);border-radius:6px;padding:5px 2px;text-align:center;font-size:10px;color:var(--text-muted)}
+.prz b{display:block;font-size:12px;color:var(--text-primary);margin:1px 0}
+.dc-foot{font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.6}
+.cmp{width:100%;border-collapse:collapse;font-size:12px}
+.cmp th,.cmp td{padding:7px 4px;border-bottom:0.5px solid var(--border);text-align:right}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp th{font-size:11px;color:var(--text-muted);font-weight:500}
+.cmp td:nth-child(2){color:var(--text-pro);font-weight:600}
+.dist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px;margin-top:8px}
+.dcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.dbars{display:flex;gap:2px;align-items:flex-end;height:70px}
+.dbar{width:10px;border-radius:3px 3px 0 0}
+.dlbl{font-size:10px;color:var(--text-muted)}
+.dval{font-size:9px;color:var(--text-muted)}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--text-muted);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .upd-banner{display:none;background:var(--bg-accent);border:0.5px solid var(--border-accent);border-radius:var(--radius);padding:8px 14px;margin-bottom:12px;font-size:12px;color:var(--text-accent);display:flex;align-items:center;gap:8px}
 </style>
 </head>
@@ -266,7 +290,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
 <div id="tab-top5" class="panel">
   <div class="card">
     <h3><i class="ti ti-target" style="color:var(--c5)"></i> <span id="t5Title">이번 주 정밀 분석 TOP 5</span></h3>
-    <p class="desc">후보 조합 15만 개를 시뮬레이션해서 <b>① 역대 당첨 조합 7가지 패턴</b>, <b>② 번호별 출현 경향(전체·최근·주기)</b>, <b>③ 남들이 많이 고르는 조합 회피</b>를 점수로 매기고, 최고점 5게임을 고릅니다. 게임끼리는 번호가 3개 이상 겹치지 않게 분산해요. 같은 회차에는 언제 열어도 같은 번호가 나옵니다.</p>
+    <p class="desc">후보 조합 15만 개를 시뮬레이션해서 <b>① 역대 당첨 조합 7가지 패턴</b>, <b>② 번호별 출현 경향(전체·최근·주기)</b>, <b>③ 역대 당첨번호의 핫·보통·콜드 구성 분포</b>, <b>④ 남들이 많이 고르는 조합 회피(1등 당첨자 수 데이터 기반)</b>를 점수로 매기고, 최고점 5게임을 고릅니다. 게임끼리는 번호가 3개 이상 겹치지 않게 분산해요. 같은 회차에는 언제 열어도 같은 번호가 나옵니다.</p>
     <button class="btn pro" id="t5Btn" onclick="runTop5()" style="width:100%;padding:11px"><i class="ti ti-cpu"></i> 정밀 분석 시작</button>
   </div>
   <div id="t5Out"></div>
@@ -351,9 +375,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
 <!-- ⑤ 최근 당첨 -->
 <div id="tab-recent" class="panel">
   <div class="frow2">
-    <select id="rcnt" onchange="renderRecent()"><option value="10">최근 10회</option><option value="20" selected>최근 20회</option><option value="50">최근 50회</option></select>
+    <select id="rcnt" onchange="renderRecent()"><option value="10">최근 10회</option><option value="20" selected>최근 20회</option><option value="50">최근 50회</option><option value="100">최근 100회</option></select>
   </div>
-  <div class="card"><h3>최근 당첨 번호</h3><div id="recentList"></div></div>
+  <div id="recentSummary"></div>
+  <div class="card"><h3>회차별 상세 분석</h3>
+    <p class="desc">핫·보통·콜드는 <b>그 회차 직전 50회</b> 출현 빈도 순위로 나눠요 (상위 15개 핫 · 중간 15개 보통 · 하위 15개 콜드). 추첨 뒤의 정보는 쓰지 않아서 당시 기준 그대로예요. 이월은 직전 회차 번호가 다시 나온 것, 이웃은 직전 회차 번호의 ±1이에요.</p>
+    <div id="recentList"></div>
+  </div>
 </div>
 
 </div>
@@ -368,7 +396,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Ne
    ================================================================ */
 
 const DATA_URL = 'https://smok95.github.io/lotto/results/all.json';
-const CACHE_KEY = 'lottoD_v5';
+const CACHE_KEY = 'lottoD_v6';
 const MY_KEY    = 'lottoMy_v4';
 
 let ALL=[], FM={}, myNums=JSON.parse(localStorage.getItem(MY_KEY)||'[]');
@@ -416,7 +444,10 @@ async function load(){
         drwNoDate:d.date?d.date.slice(0,10):'',
         drwtNo1:d.numbers[0],drwtNo2:d.numbers[1],drwtNo3:d.numbers[2],
         drwtNo4:d.numbers[3],drwtNo5:d.numbers[4],drwtNo6:d.numbers[5],
-        bnusNo:d.bonus_no
+        bnusNo:d.bonus_no,
+        divs:(d.divisions||[]).map(v=>[v.winners,v.prize]),
+        sales:d.total_sales_amount||0,
+        wc:d.winners_combination||null
       }))
       .sort((a,b)=>a.drwNo-b.drwNo);
 
@@ -436,7 +467,7 @@ async function load(){
     }catch(e){
       // localStorage 용량 초과 시 오래된 데이터 정리 후 재시도
       try{
-        const slim = ALL.map(d=>({drwNo:d.drwNo,drwNoDate:d.drwNoDate,drwtNo1:d.drwtNo1,drwtNo2:d.drwtNo2,drwtNo3:d.drwtNo3,drwtNo4:d.drwtNo4,drwtNo5:d.drwtNo5,drwtNo6:d.drwtNo6,bnusNo:d.bnusNo}));
+        const slim = ALL.map(d=>({drwNo:d.drwNo,drwNoDate:d.drwNoDate,drwtNo1:d.drwtNo1,drwtNo2:d.drwtNo2,drwtNo3:d.drwtNo3,drwtNo4:d.drwtNo4,drwtNo5:d.drwtNo5,drwtNo6:d.drwtNo6,bnusNo:d.bnusNo,divs:d.divs,sales:d.sales,wc:d.wc}));
         localStorage.setItem(CACHE_KEY, JSON.stringify({ts:Date.now(),maxRound:freshMax,data:slim}));
       }catch{}
     }
@@ -470,7 +501,7 @@ function done(){
   const sec=((Date.now()-t0)/1000).toFixed(1);
   document.getElementById('sbar').innerHTML=`<span class="sdot" style="background:#1baf7a"></span><span>${ALL.length}회차 완료 (${sec}초)</span>`;
   document.getElementById('subT').textContent=`1회~${ALL.length}회차 · ${(ALL.length*6).toLocaleString()}개 번호 분석`;
-  FM=freq(ALL);
+  FM=freq(ALL); buildAnalysis();
   const s=Object.entries(FM).sort((a,b)=>b[1]-a[1]);
   document.getElementById('mT').textContent=ALL.length.toLocaleString();
   document.getElementById('mN').textContent=(ALL.length*6).toLocaleString();
@@ -878,11 +909,137 @@ function renderHM(){
   });
   document.getElementById('hmWrap').innerHTML=h+'</div>';
 }
+/* ════════════════════════════════════
+   회차별 구성 분석 (핫·콜드·홀짝·합계 등) + 당첨금
+   ════════════════════════════════════ */
+let AN=[], CUR=null, MIX=null;
+function rankTags(f50,lastSeen){
+  const order=[];for(let n=1;n<=45;n++)order.push(n);
+  order.sort((a,b)=>f50[b]-f50[a]||lastSeen[b]-lastSeen[a]||a-b);
+  const tag={};order.forEach((n,k)=>tag[n]=k<15?'H':k>=30?'C':'N');
+  return tag;
+}
+function buildAnalysis(){
+  AN=[];
+  const lastSeen=new Array(46).fill(-1), f50=new Array(46).fill(0);
+  for(let i=0;i<ALL.length;i++){
+    const d=ALL[i], c=ns(d).slice().sort((a,b)=>a-b);
+    let tags=null,hc=0,nc=0,cc=0;
+    if(i>=50){
+      const t=rankTags(f50,lastSeen);
+      tags=c.map(n=>t[n]);
+      hc=tags.filter(x=>x==='H').length;cc=tags.filter(x=>x==='C').length;nc=6-hc-cc;
+    }
+    const prev=i>0?ns(ALL[i-1]):[];
+    AN.push({d,c,tags,hc,nc,cc,
+      gaps:c.map(n=>lastSeen[n]===-1?null:i-lastSeen[n]),
+      odd:oddCnt(c),low:lowCnt(c),sum:sumOf(c),ac:acValue(c),cons:consecPairs(c),end:endDigits(c),zone:zoneCnt(c),
+      carry:c.filter(n=>prev.includes(n)).length,
+      neigh:c.filter(n=>!prev.includes(n)&&(prev.includes(n-1)||prev.includes(n+1))).length,
+      bday:c[5]<=31});
+    c.forEach(n=>{f50[n]++;lastSeen[n]=i;});
+    if(i>=50)ns(ALL[i-50]).forEach(n=>f50[n]--);
+  }
+  CUR=rankTags(f50,lastSeen);
+  // 역대 핫·콜드 구성 분포 (추천 점수에 사용)
+  const cnt={};let tot=0;
+  AN.forEach(a=>{if(!a.tags)return;const k=a.hc+'-'+a.cc;cnt[k]=(cnt[k]||0)+1;tot++;});
+  const mx=Math.max(1,...Object.values(cnt));
+  MIX={cnt,tot,score:(h,c)=>((cnt[h+'-'+c]||0)/mx)*100};
+}
+function curMix(c){const h=c.filter(n=>CUR[n]==='H').length,cl=c.filter(n=>CUR[n]==='C').length;return{h,c:cl,n:6-h-cl};}
+
+function won(v){
+  if(v==null)return'-';
+  if(v>=1e8)return(v/1e8).toFixed(v>=1e10?0:1).replace(/\.0$/,'')+'억';
+  if(v>=1e4)return Math.round(v/1e4).toLocaleString()+'만';
+  return v.toLocaleString();
+}
+function ppl(v){if(v==null)return'-';return v>=1e4?(v/1e4).toFixed(v>=1e5?0:1).replace(/\.0$/,'')+'만명':v.toLocaleString()+'명';}
+function pctOf(arr,f){return arr.length?arr.filter(f).length/arr.length*100:0;}
+function avgOf(arr,f){return arr.length?arr.reduce((s,a)=>s+f(a),0)/arr.length:0;}
+
+function compareRows(R,A){
+  const RT=R.filter(a=>a.tags),AT=A.filter(a=>a.tags);
+  const w1=a=>a.d.divs&&a.d.divs[0]?a.d.divs[0][0]:null, p1=a=>a.d.divs&&a.d.divs[0]?a.d.divs[0][1]:null;
+  const RP=R.filter(a=>w1(a)!=null),AP=A.filter(a=>w1(a)!=null);
+  const manual=arr=>{let m=0,t=0;arr.forEach(a=>{const w=a.d.wc;if(w){m+=w.manual||0;t+=(w.auto||0)+(w.semi_auto||0)+(w.manual||0);}});return t?m/t*100:null;};
+  const mR=manual(R),mA=manual(A);
+  const f1=v=>v.toFixed(1), fp=v=>v.toFixed(1)+'%';
+  const mixTxt=arr=>{const h=avgOf(arr,a=>a.hc),n=avgOf(arr,a=>a.nc),c=avgOf(arr,a=>a.cc);return`${f1(h)} : ${f1(n)} : ${f1(c)}`;};
+  return[
+    ['핫 : 보통 : 콜드 (평균 개수)',mixTxt(RT),mixTxt(AT)],
+    ['핫 비율 / 콜드 비율',`${fp(avgOf(RT,a=>a.hc)/6*100)} / ${fp(avgOf(RT,a=>a.cc)/6*100)}`,`${fp(avgOf(AT,a=>a.hc)/6*100)} / ${fp(avgOf(AT,a=>a.cc)/6*100)}`],
+    ['핫 번호 2~3개 포함',fp(pctOf(RT,a=>a.hc>=2&&a.hc<=3)),fp(pctOf(AT,a=>a.hc>=2&&a.hc<=3))],
+    ['콜드 번호 1개 이상 포함',fp(pctOf(RT,a=>a.cc>=1)),fp(pctOf(AT,a=>a.cc>=1))],
+    ['홀짝 3:3',fp(pctOf(R,a=>a.odd===3)),fp(pctOf(A,a=>a.odd===3))],
+    ['홀짝 2:4 ~ 4:2',fp(pctOf(R,a=>a.odd>=2&&a.odd<=4)),fp(pctOf(A,a=>a.odd>=2&&a.odd<=4))],
+    ['평균 합계',f1(avgOf(R,a=>a.sum)),f1(avgOf(A,a=>a.sum))],
+    ['합계 100~175',fp(pctOf(R,a=>a.sum>=100&&a.sum<=175)),fp(pctOf(A,a=>a.sum>=100&&a.sum<=175))],
+    ['저고 2:4 ~ 4:2',fp(pctOf(R,a=>a.low>=2&&a.low<=4)),fp(pctOf(A,a=>a.low>=2&&a.low<=4))],
+    ['연속번호 포함',fp(pctOf(R,a=>a.cons>=1)),fp(pctOf(A,a=>a.cons>=1))],
+    ['이월수 1개 이상',fp(pctOf(R,a=>a.carry>=1)),fp(pctOf(A,a=>a.carry>=1))],
+    ['이웃수 1개 이상',fp(pctOf(R,a=>a.neigh>=1)),fp(pctOf(A,a=>a.neigh>=1))],
+    ['평균 AC값',f1(avgOf(R,a=>a.ac)),f1(avgOf(A,a=>a.ac))],
+    ['평균 끝수 종류',f1(avgOf(R,a=>a.end)),f1(avgOf(A,a=>a.end))],
+    ['번호대 4곳 이상 분산',fp(pctOf(R,a=>a.zone>=4)),fp(pctOf(A,a=>a.zone>=4))],
+    ['1~31로만 구성',fp(pctOf(R,a=>a.bday)),fp(pctOf(A,a=>a.bday))],
+    ['1등 평균 당첨자',RP.length?f1(avgOf(RP,w1))+'명':'-',AP.length?f1(avgOf(AP,w1))+'명':'-'],
+    ['1등 평균 1인 당첨금',RP.length?won(avgOf(RP,p1))+'원':'-',AP.length?won(avgOf(AP,p1))+'원':'-'],
+    ['1등 중 수동 비율',mR!=null?fp(mR):'-',mA!=null?fp(mA):'-'],
+  ];
+}
+
+function distHTML(R,A){
+  const RT=R.filter(a=>a.tags),AT=A.filter(a=>a.tags);
+  const r=[],al=[];for(let k=0;k<=6;k++){r.push(pctOf(RT,a=>a.hc===k));al.push(pctOf(AT,a=>a.hc===k));}
+  const mx=Math.max(...r,...al,1);
+  return`<div class="dist">${r.map((v,k)=>`<div class="dcol"><div class="dval">${v.toFixed(0)}%</div><div class="dbars"><div class="dbar" style="height:${v/mx*70}px;background:var(--c5)"></div><div class="dbar" style="height:${al[k]/mx*70}px;background:var(--border-strong)"></div></div><div class="dlbl">핫 ${k}개</div></div>`).join('')}</div>`;
+}
+
+function prizeInsight(A){
+  const P=A.filter(a=>a.d.divs&&a.d.divs[0]&&a.d.divs[0][0]>0);
+  if(P.length<30)return'';
+  const grp=(name,f)=>{const g=P.filter(f),o=P.filter(a=>!f(a));if(!g.length||!o.length)return'';
+    const gw=avgOf(g,a=>a.d.divs[0][0]),ow=avgOf(o,a=>a.d.divs[0][0]),gp=avgOf(g,a=>a.d.divs[0][1]),op=avgOf(o,a=>a.d.divs[0][1]);
+    return`<tr><td>${name} <span style="color:var(--text-muted);font-size:10px">(${g.length}회)</span></td><td>${gw.toFixed(1)}명 · ${won(gp)}원</td><td>${ow.toFixed(1)}명 · ${won(op)}원</td></tr>`;};
+  return`<div class="card"><h3><i class="ti ti-users"></i> 번호 구성에 따른 1등 당첨자 수 (1등 나온 ${P.length}회)</h3>
+    <table class="cmp"><tr><th>조건</th><th>해당 회차 평균</th><th>나머지 평균</th></tr>
+    ${grp('1~31로만 구성',a=>a.bday)}
+    ${grp('합계 110 이하',a=>a.sum<=110)}
+    ${grp('연속번호 2쌍 이상',a=>a.cons>=2)}
+    ${grp('이월수 2개 이상',a=>a.carry>=2)}
+    ${grp('콜드 번호 2개 이상',a=>a.tags&&a.cc>=2)}
+    </table>
+    <p class="desc" style="margin:10px 0 0">당첨자가 많은 조건일수록 사람들이 많이 고르는 구성이라, 맞혀도 1인 당첨금이 줄어요. 추천 엔진은 이 구성을 감점해요.</p></div>`;
+}
+
 function renderRecent(){
+  if(!AN.length)return;
   const c=parseInt(document.getElementById('rcnt').value);
-  document.getElementById('recentList').innerHTML=ALL.slice(-c).reverse().map(d=>
-    `<div class="rrow"><span style="font-size:11px;color:var(--text-muted);min-width:96px">${d.drwNo}회 <span style="font-size:10px">${d.drwNoDate}</span></span><div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap">${ns(d).map(n=>bh(n,'sm')).join('')}<span style="color:var(--text-muted);font-size:10px;margin:0 2px">+</span>${bh(d.bnusNo,'sm')}</div></div>`
-  ).join('');
+  const R=AN.slice(-c), A=AN;
+  document.getElementById('recentSummary').innerHTML=`
+    <div class="card"><h3><i class="ti ti-chart-dots"></i> 최근 ${c}회 vs 전체 ${A.length}회 비교</h3>
+      <table class="cmp"><tr><th>항목</th><th>최근 ${c}회</th><th>전체</th></tr>
+      ${compareRows(R,A).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+    <div class="card"><h3><i class="ti ti-flame"></i> 당첨번호 속 핫 번호 개수 분포</h3>${distHTML(R,A)}
+      <div class="legend"><span><i style="background:var(--c5)"></i>최근 ${c}회</span><span><i style="background:var(--border-strong)"></i>전체</span></div></div>
+    ${prizeInsight(A)}`;
+
+  const HT={H:'핫',N:'보통',C:'콜드'};
+  document.getElementById('recentList').innerHTML=R.slice().reverse().map(a=>{
+    const d=a.d;
+    const balls=a.c.map((n,k)=>`<div class="bwrap" title="${a.gaps[k]==null?'첫 출현':a.gaps[k]+'회 만에 출현'}">${bh(n,'md')}${a.tags?`<span class="ht ${a.tags[k]}">${HT[a.tags[k]]}</span>`:''}</div>`).join('')
+      +`<div class="bwrap"><span style="color:var(--text-muted);font-size:12px;line-height:32px">+</span></div><div class="bwrap">${bh(d.bnusNo,'md')}<span class="ht N">보너스</span></div>`;
+    const mix=a.tags?`<span class="meta-tag mt-hot">핫 ${a.hc} (${Math.round(a.hc/6*100)}%)</span><span class="meta-tag mt-pro">보통 ${a.nc} (${Math.round(a.nc/6*100)}%)</span><span class="meta-tag mt-cold">콜드 ${a.cc} (${Math.round(a.cc/6*100)}%)</span>`:'';
+    const meta=`${mix}<span class="meta-tag mt-gold">홀${a.odd} 짝${6-a.odd}</span><span class="meta-tag mt-pro">합계 ${a.sum}</span><span class="meta-tag mt-pro">저${a.low} 고${6-a.low}</span><span class="meta-tag mt-pro">AC ${a.ac}</span><span class="meta-tag mt-pro">연속 ${a.cons}쌍</span><span class="meta-tag mt-pro">끝수 ${a.end}종</span><span class="meta-tag mt-pro">이월 ${a.carry}</span><span class="meta-tag mt-pro">이웃 ${a.neigh}</span><span class="meta-tag mt-pro">${a.zone}개 번호대</span>`;
+    const dv=d.divs||[];
+    const prz=dv.length?`<div class="prz">${dv.slice(0,5).map((v,k)=>`<div title="${v[0].toLocaleString()}명 · 1인 ${v[1].toLocaleString()}원">${k+1}등<b>${won(v[1])}</b>${ppl(v[0])}</div>`).join('')}</div>`:'';
+    const w=d.wc;
+    const foot=(d.sales||w)?`<div class="dc-foot">${d.sales?`총 판매액 ${won(d.sales)}원`:''}${d.sales&&w?' · ':''}${w?`1등 자동 ${w.auto||0} · 반자동 ${w.semi_auto||0} · 수동 ${w.manual||0}`:''}</div>`:'';
+    return`<div class="draw-card"><div class="dc-top"><b>${d.drwNo}회</b><span style="color:var(--text-muted)">${d.drwNoDate}</span></div>
+      <div class="dc-balls">${balls}</div><div class="game-meta">${meta}</div>${prz}${foot}</div>`;
+  }).join('');
 }
 
 /* ── 내 번호 ── */
@@ -994,7 +1151,10 @@ function search(mode,seed,count,iters){
     if(!PROF.rules.every(r=>r.test(c)))continue;
     const pop=popPenalty(c,last); if(pop>20)continue;
     const num=c.reduce((a,n)=>a+w[n],0)/6/wMax*100;
-    cand.push({c,shape:100,num,pop,total:100*0.55+num*0.30+(100-pop)*0.15});
+    let mix=null,total;
+    if(mode==='week'&&MIX){const m=curMix(c);mix=MIX.score(m.h,m.c);total=100*0.45+num*0.25+mix*0.15+(100-pop)*0.15;}
+    else total=100*0.55+num*0.30+(100-pop)*0.15;
+    cand.push({c,shape:100,num,pop,mix,total});
   }
   cand.sort((a,b)=>b.total-a.total);
   let out=[];
@@ -1024,7 +1184,9 @@ function setT5Title(){const nx=nextInfo();document.getElementById('t5Title').tex
 
 function comboTags(c){
   const o=oddCnt(c),l=lowCnt(c);
-  return`<span class="meta-tag mt-pro">합계 ${sumOf(c)}</span><span class="meta-tag mt-gold">홀${o} 짝${6-o}</span><span class="meta-tag mt-pro">저${l} 고${6-l}</span><span class="meta-tag mt-pro">${zoneCnt(c)}개 번호대</span><span class="meta-tag mt-pro">AC ${acValue(c)}</span><span class="meta-tag mt-pro">끝수 ${endDigits(c)}종</span>`;
+  const m=CUR?curMix(c):null;
+  const mt=m?`<span class="meta-tag mt-hot">핫 ${m.h}</span><span class="meta-tag mt-pro">보통 ${m.n}</span><span class="meta-tag mt-cold">콜드 ${m.c}</span>`:'';
+  return mt+`<span class="meta-tag mt-pro">합계 ${sumOf(c)}</span><span class="meta-tag mt-gold">홀${o} 짝${6-o}</span><span class="meta-tag mt-pro">저${l} 고${6-l}</span><span class="meta-tag mt-pro">${zoneCnt(c)}개 번호대</span><span class="meta-tag mt-pro">AC ${acValue(c)}</span><span class="meta-tag mt-pro">끝수 ${endDigits(c)}종</span>`;
 }
 function btText(r){return`5등 <b>${r[5]}</b>회 · 4등 <b>${r[4]}</b>회 · 3등 <b>${r[3]}</b>회 · 2등 <b>${r[2]}</b>회 · 1등 <b>${r[1]}</b>회`;}
 function pickCard(e,i,extra=''){
@@ -1033,7 +1195,7 @@ function pickCard(e,i,extra=''){
     <div class="game-card-top"><div class="game-no">${i+1}</div><div class="game-balls">${e.c.map(n=>bh(n,'md')).join('')}</div></div>
     <div class="game-meta">${comboTags(e.c)}</div>
     <div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:${pct}%;background:linear-gradient(90deg,#7c3aed,#2563eb)"></div></div><span class="score-txt">${pct}점</span></div>
-    <div class="sc-line">패턴 ${Math.round(e.shape)} · 출현경향 ${Math.round(e.num)} · 인기조합 회피 ${100-e.pop}</div>
+    <div class="sc-line">패턴 ${Math.round(e.shape)} · 출현경향 ${Math.round(e.num)}${e.mix!=null?` · 핫콜드 구성 ${Math.round(e.mix)}`:''} · 인기조합 회피 ${100-e.pop}</div>
     <div class="bt-line">역대 ${ALL.length}회에 대입: ${btText(backtest(e.c,ALL))}</div>
     ${extra}
     <div class="save-row"><button class="btn sm" onclick="sg([${e.c}])">내 번호 저장</button></div>
@@ -1051,6 +1213,7 @@ function rulesHTML(){
   return`<div class="card" style="margin-top:12px"><h3><i class="ti ti-list-check"></i> 분석 기준 (역대 당첨 조합 충족률)</h3>
     ${PROF.rules.map(r=>`<div class="rule-row"><span>${r.name}</span><span>${(r.rate*100).toFixed(1)}%</span></div>`).join('')}
     <div class="rule-row"><span><b>7개 조건 모두 충족</b></span><span>${(PROF.allPass*100).toFixed(1)}%</span></div>
+    ${MIX?Object.entries(MIX.cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v],i)=>{const[h,c]=k.split('-').map(Number);return`<div class="rule-row"><span>핫·콜드 구성 ${i+1}위: 핫 ${h} · 보통 ${6-h-c} · 콜드 ${c}</span><span>${(v/MIX.tot*100).toFixed(1)}%</span></div>`;}).join(''):''}
     <p class="desc" style="margin:10px 0 0">인기조합 회피: 1~31만으로 된 조합, 등차 배열, 용지 한 줄 몰아 찍기, 지난 회차 번호 3개 이상, 과거 1등 조합은 감점해요. 1등 확률은 모든 조합이 1/8,145,060로 같지만, 남들과 겹치지 않는 조합은 당첨 시 나눠 갖는 인원이 적어 받는 금액이 커져요.</p>
   </div>`;
 }
